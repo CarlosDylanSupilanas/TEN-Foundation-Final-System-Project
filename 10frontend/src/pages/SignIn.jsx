@@ -13,7 +13,9 @@ import {
 } from "../utils/auth";
 import "../site.css";
 import { INVENTORY_LOGIN_URL } from "../api/bagApi"; // 2.1.1 - Inventory
+import { setInventoryToken } from "../utils/auth";
 const EMPTY = { name: "", email: "", password: "", contact: "", address: "" };
+
 
 const COPY = {
   login: {
@@ -122,7 +124,8 @@ const SignIn = () => {
         }
         console.log("3. isInventory =", isInventory);
         if (isInventory) {
-          console.log("4. navigating to /inventory");
+          console.log ("4. navigating to /inventory");
+          setInventoryToken("true");// updated for sign in logic in inventory dylan
           navigate("/inventory", { replace: true });
           return;
         }

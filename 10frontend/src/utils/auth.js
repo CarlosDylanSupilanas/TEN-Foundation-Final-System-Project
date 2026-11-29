@@ -93,6 +93,16 @@ export const loginLogbook = async (email, password) => {
   if (!data.token) throw new Error("Login failed.");
   write(LOGBOOK_KEY, data.token);
 };
+  // Inventory
+const INVENTORY_KEY = "inventoryToken";
+
+export const getInventoryToken = () => read(INVENTORY_KEY);
+export const setInventoryToken = (token) => write(INVENTORY_KEY, token);
+export const clearInventoryToken = () => remove(INVENTORY_KEY);
+export const isInventorySignedIn = () => Boolean(getInventoryToken());
+
+
+
 
 
 // ADDED KE

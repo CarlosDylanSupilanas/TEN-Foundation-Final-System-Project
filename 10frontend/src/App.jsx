@@ -7,6 +7,7 @@ import Training from "./pages/Training"; // ADDED - KE
 import LogbookPage from "./pages/LogbookPage";
 import { isAdminSignedIn, isTraineeSignedIn, isLogbookSignedIn } from "./utils/auth";
 import InventoryPage from "./pages/InventoryPage"; //Added 2.1.1 Dylan
+import { isInventorySignedIn } from "./utils/auth";
 
 const RequireAdmin = ({ children }) =>
   isAdminSignedIn() ? children : <Navigate to="/signin" replace />;
@@ -19,12 +20,15 @@ const RequireLogbook = ({ children }) =>
 const RequireTrainee = ({ children }) =>
   isTraineeSignedIn() ? children : <Navigate to="/signin" replace />;
 
+const RequireInventory = ({ children }) =>
+  isInventorySignedIn() ? children : <Navigate to="/signin" replace />; // added for sign-in dylan check for inventory page 2.1.1 Dylan 
+
 
 function App() {
 
   return (
     <Routes>
-      <Route path="/inventory" element={<InventoryPage />} />
+      <Route path="/inventory" element={<RequireInventory><InventoryPage /></RequireInventory>} />
       <Route path="/" element={<Home />} />
       <Route path="/signin" element={<SignIn />} />
 
