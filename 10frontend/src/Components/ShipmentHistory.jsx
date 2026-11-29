@@ -67,7 +67,7 @@ function ShipmentHistory({ bags }) {
                 <th>Code</th>
                 <th>Color</th>
                 <th>Quantity</th>
-                <th>Ship to</th> {/* NEW */}
+                <th>Ship to</th>
                 <th>Date</th>
               </tr>
             </thead>
@@ -78,7 +78,7 @@ function ShipmentHistory({ bags }) {
                   <td>{item.productCode || "-"}</td>
                   <td>{item.color || "-"}</td>
                   <td>{item.quantity}</td>
-                  <td>{item.destination || "-"}</td> {/* NEW */}
+                  <td>{item.destination || "-"}</td> 
                   <td>{new Date(item.shippedAt).toLocaleString()}</td>
                 </tr>
               ))}
