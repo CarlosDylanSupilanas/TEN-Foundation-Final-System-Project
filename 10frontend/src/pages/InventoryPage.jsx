@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { clearInventoryToken } from "../utils/auth";
 import { BAG_URL, INVENTORY_LOGIN_URL } from "../api/bagApi";
 import InventoryMain from "../Components/InventoryMain";
 import InventoryShipment from "../Components/InventoryShipment"; // ADDED - 2.1.2 Record Bag Shipments
@@ -7,6 +9,7 @@ import ShipmentCount from "../Components/ShipmentCount"; // ADDED - 2.2.2 Manage
 import "../StyleInventory.css";
 
 function InventoryPage() {
+  const navigate = useNavigate();
   const [admin, setAdmin] = useState(() =>
     JSON.parse(sessionStorage.getItem("inventoryAdmin") || "null"),
   );
@@ -82,12 +85,15 @@ function InventoryPage() {
 
   function handleLogout() {
     sessionStorage.removeItem("inventoryAdmin");
+    clearInventoryToken();
     setAdmin(null);
     setBags([]);
     setEmail("");
     setPassword("");
     setTab("inventory"); // ADDED - 2.2.1: next login starts on the first tab
+    navigate("/signin", { replace: true });
   }
+
 
   // Not logged in -> inventory login form
   if (!admin) {
