@@ -1,0 +1,105 @@
+/* The whole page: keeps the content in the middle, not too wide */
+.programsPage {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* The top row: the title on the left, the Back button on the right */
+.programsTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* The white boxes: one for the form, one for the list */
+.programCard {
+  background: white;
+  color: #222;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* The form: puts the fields one under another with space between */
+.programCard form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Each field label (Program name, Description, Schedule): bold text above the box */
+.programCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: bold;
+}
+
+/* The typing boxes: a little space inside and a thin border */
+.programCard input,
+.programCard textarea {
+  padding: 8px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font: inherit;
+}
+
+/* Buttons side by side: Add/Cancel in the form, Edit/Delete in the table */
+.programButtons,
+.programActions {
+  display: flex;
+  gap: 8px;
+}
+
+/* A normal button: blue with white text */
+.programBtn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 4px;
+  background: #2f6fed;
+  color: white;
+  cursor: pointer;
+}
+
+/* Gray button: used for Cancel and Back to Inventory */
+.programBtnGray {
+  background: #777;
+}
+
+/* Red button: used for Delete */
+.programBtnDanger {
+  background: #d63b3b;
+}
+
+/* Success message in green, like "Training program added." */
+.programMessage {
+  color: green;
+}
+
+/* Error message in red, like "Program name is required." */
+.programError {
+  color: red;
+}
+
+/* Lets the table scroll sideways on small screens instead of breaking the page */
+.programScroll {
+  overflow-x: auto;
+}
+
+/* The table: stretches across the whole box with no double lines */
+.programScroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Table cells: text on the left, space inside, and a thin line under each row */
+.programScroll th,
+.programScroll td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  vertical-align: top;
+}

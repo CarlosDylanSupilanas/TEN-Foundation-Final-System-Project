@@ -151,6 +151,10 @@ traineeRoutes.get('/applications', requireTrainee, async (req, res) => {
 traineeRoutes.post('/applications', requireTrainee, async (req, res) => {
     try {
         const program = String(req.body?.program ?? '');
+            // ADDED 2.3.1: accept the programs the admin created in Trainee Management
+        const [programRows] = await pool.query("SELECT program_name AS programName FROM training_programs");//added for 2.3.1 
+        PROGRAMS.length = 0;
+        PROGRAMS.push(...programRows.map((p) => p.programName));
 
         if (!PROGRAMS.includes(program)) {
             return res.status(400).json({ error: "Please select a valid training program!" });
