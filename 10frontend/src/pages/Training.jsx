@@ -6,7 +6,9 @@ import TraineeHeaderContainer from "../Components/TraineeHeaderContainer";
 import TraineeFormContainer from "../Components/TraineeFormContainer";
 import TraineeListContainer from "../Components/TraineeListContainer";
 import { fetchMyApplications, submitApplication } from "../api/traineeApi";
+import { getPrograms } from "../api/trainingProgramApi";
 import { clearUserToken, getUser } from "../utils/auth";
+import TraineeUpload from "../Components/TraineeUpload";
 import "../design.css";
 
 const Training = () => {
@@ -15,12 +17,20 @@ const Training = () => {
   const currentUser = { name: user?.name || "Trainee" };
 
   const [applications, setApplications] = useState([]);
+  const [programs, setPrograms] = useState([]); // programs the admin added
   const [notice, setNotice] = useState("");
 
   // Load this trainee's applications once
   useEffect(() => {
     fetchMyApplications()
       .then((result) => setApplications(Array.isArray(result) ? result : []))
+      .catch((e) => setNotice(e.message));
+  }, []);
+
+  // Load the programs the admin manages
+  useEffect(() => {
+    getPrograms()
+      .then(setPrograms)
       .catch((e) => setNotice(e.message));
   }, []);
 
@@ -54,8 +64,9 @@ const Training = () => {
       <TraineeHeaderContainer currentUser={currentUser} onLogout={handleLogout} />
 
       <main className="container">
-        <TraineeFormContainer mode="apply" onSubmit={handleApply} />
+        <TraineeFormContainer mode="apply" programs={programs} onSubmit={handleApply} />
         <TraineeListContainer applications={applications} notice={notice} />
+        <TraineeUpload />
       </main>
     </div>
   );

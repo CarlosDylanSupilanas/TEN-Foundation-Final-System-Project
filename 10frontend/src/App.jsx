@@ -5,9 +5,8 @@ import SignIn from "./pages/SignIn";
 import WorkerPage from "./pages/WorkerPage";
 import Training from "./pages/Training"; // ADDED - KE
 import LogbookPage from "./pages/LogbookPage";
-import { isAdminSignedIn, isTraineeSignedIn, isLogbookSignedIn } from "./utils/auth";
+import { isAdminSignedIn, isTraineeSignedIn, isLogbookSignedIn, isInventorySignedIn } from "./utils/auth";
 import InventoryPage from "./pages/InventoryPage"; //Added 2.1.1 Dylan
-import { isInventorySignedIn } from "./utils/auth";
 import TrainingProgramsPage from "./pages/TrainingProgramsPage"; //added for 2.3.1
 
 const RequireAdmin = ({ children }) =>
