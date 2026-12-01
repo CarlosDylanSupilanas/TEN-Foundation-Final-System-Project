@@ -11,6 +11,9 @@ import ShipmentHistoryRoutes from "./routes/ShipmentHistoryRoutes.js"; // 2.2.1 
 import ShipmentCountRoutes from "./routes/ShipmentCountRoutes.js"; // ADDED for 2.2.2
 import CountResetRoutes from "./routes/CountResetRoutes.js"; // Added for 2.2.2
 import TrainingProgramRoutes from "./routes/TrainingProgramRoutes.js";
+import ApplicationRoutes from "./routes/ApplicationRoutes.js"; // admin updates trainee application status
+import UploadRoutes from "./routes/UploadRoutes.js";
+
 let corsOptions = {
   origin: "http://localhost:5173",
 };
@@ -32,6 +35,10 @@ app.use("/api", ShipmentHistoryRoutes); // Added for 2.2 Shipment history 2.2.1
 app.use("/api", ShipmentCountRoutes); // Added for 2.2.2 Shipment count
 app.use("/api", CountResetRoutes); // Added for 2.2.2 Start New Batch
 app.use("/api", TrainingProgramRoutes);// added for 2.3.1 for its admin
+app.use("/api", ApplicationRoutes); // admin application status
+app.use("/api", UploadRoutes);
+
+
 try {
   const port = 3000;
   app.listen(port, () => {

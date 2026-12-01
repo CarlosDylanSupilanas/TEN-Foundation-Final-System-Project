@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import TrainingProgramContainer from "../Components/TrainingProgramContainer";
+import ApplicationManagerContainer from "../Components/ApplicationManagerContainer";
 import "../TrainingProgramStyle.css";
 
 // Trainee Management page (2.3.1), opened from the Inventory page
@@ -16,6 +17,7 @@ function TrainingProgramsPage() {
       </div>
 
       <TrainingProgramContainer />
+      <ApplicationManagerContainer />
     </section>
   );
 }

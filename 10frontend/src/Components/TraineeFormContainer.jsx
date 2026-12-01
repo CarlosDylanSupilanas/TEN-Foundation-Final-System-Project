@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-const PROGRAMS = ["Cutting Program", "Sewing Program", "Designing Program"];
-
 const EMPTY = { name: "", email: "", password: "", contact: "", address: "", program: "" };
 
 const COPY = {
@@ -34,7 +32,8 @@ const COPY = {
 };
 
 // mode: "register" | "login" | "apply"
-const TraineeFormContainer = ({ mode, onSubmit, onNavigate }) => {
+// programs: list from the admin ({ id, programName, description, schedule }), used in "apply" mode
+const TraineeFormContainer = ({ mode, programs = [], onSubmit, onNavigate }) => {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -128,10 +127,22 @@ const TraineeFormContainer = ({ mode, onSubmit, onNavigate }) => {
         {mode === "apply" && (
           <>
             <label>Available Training Programs</label>
-            {PROGRAMS.map((program) => (
-              <label className="program-card" key={program}>
-                <input type="radio" name="program" value={program} checked={form.program === program} onChange={handleChange} />
-                <span>{program}</span>
+
+            {programs.length === 0 && <p>No training programs are open right now.</p>}
+
+            {programs.map((p) => (
+              <label className="program-card" key={p.id}>
+                <input
+                  type="radio"
+                  name="program"
+                  value={p.programName}
+                  checked={form.program === p.programName}
+                  onChange={handleChange}
+                />
+                <span>
+                  {p.programName}
+                  {p.schedule && <small> ({p.schedule})</small>}
+                </span>
               </label>
             ))}
           </>
