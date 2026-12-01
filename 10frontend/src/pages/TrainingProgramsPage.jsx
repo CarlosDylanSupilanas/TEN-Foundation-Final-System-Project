@@ -10,7 +10,7 @@ function TrainingProgramsPage() {
     <section className="programsPage">
       <div className="programsTop">
         <h1>Trainee Management</h1>
-        <button className="programBtn programBtnGray" onClick={() => navigate("/inventory")}>
+        <button className="programBtn programBtnGray" onClick={() => navigate("-1")}>
           Back to Inventory
         </button>
       </div>
