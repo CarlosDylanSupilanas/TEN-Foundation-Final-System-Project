@@ -9,6 +9,7 @@ import { isAdminSignedIn, isTraineeSignedIn, isLogbookSignedIn } from "./utils/a
 import InventoryPage from "./pages/InventoryPage"; //Added 2.1.1 Dylan
 import { isInventorySignedIn } from "./utils/auth";
 import TrainingProgramsPage from "./pages/TrainingProgramsPage"; //added for 2.3.1
+
 const RequireAdmin = ({ children }) =>
   isAdminSignedIn() ? children : <Navigate to="/signin" replace />;
 
@@ -23,6 +24,13 @@ const RequireTrainee = ({ children }) =>
 const RequireInventory = ({ children }) =>
   isInventorySignedIn() ? children : <Navigate to="/signin" replace />; // added for sign-in dylan check for inventory page 2.1.1 Dylan 
 
+// 2.3.1: admin or inventory staff can manage training programs
+const RequireAdminOrInventory = ({ children }) => {
+  const admin = isAdminSignedIn();
+  const inventory = isInventorySignedIn();
+  console.log("training-programs guard -> admin:", admin, "inventory:", inventory); // remove once it works
+  return admin || inventory ? children : <Navigate to="/signin" replace />;
+};
 
 function App() {
 
