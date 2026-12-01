@@ -8,7 +8,7 @@ import LogbookPage from "./pages/LogbookPage";
 import { isAdminSignedIn, isTraineeSignedIn, isLogbookSignedIn } from "./utils/auth";
 import InventoryPage from "./pages/InventoryPage"; //Added 2.1.1 Dylan
 import { isInventorySignedIn } from "./utils/auth";
-
+import TrainingProgramsPage from "./pages/TrainingProgramsPage"; //added for 2.3.1
 const RequireAdmin = ({ children }) =>
   isAdminSignedIn() ? children : <Navigate to="/signin" replace />;
 
@@ -31,7 +31,7 @@ function App() {
       <Route path="/inventory" element={<RequireInventory><InventoryPage /></RequireInventory>} />
       <Route path="/" element={<Home />} />
       <Route path="/signin" element={<SignIn />} />
-
+     <Route path="/training-programs" element={<RequireInventory><TrainingProgramsPage /></RequireInventory>} /> {/* added for 2.3.1*/}
       <Route
         path="/admin"
         element={

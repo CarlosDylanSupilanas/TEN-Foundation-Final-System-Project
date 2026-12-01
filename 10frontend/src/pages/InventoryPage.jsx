@@ -155,6 +155,11 @@ function InventoryPage() {
             </button>
           </span>
         </div>
+        <button className="buttonTab" onClick={() => navigate("/training-programs")}>
+         Trainee Management
+        </button>
+        
+        
         <button className="buttonTab buttonGray" onClick={handleLogout}>
           {" "}
           Logout{" "}
