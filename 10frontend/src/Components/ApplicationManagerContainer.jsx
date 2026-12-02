@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"; //2.3.2 added: for file download
 import { getApplications, setApplicationStatus, openApplicationFile } from "../api/applicationApi";
+import { deleteTrainee } from "../api/applicationApi"; // 2.3.2 added
 import "../TrainingProgramStyle.css";
 
 const STATUSES = ["Pending", "For CI", "Accepted", "Rejected"];
@@ -52,6 +53,27 @@ function ApplicationManagerContainer() {
     }
   }
 
+    // 2.3.2 added: delete the trainee's account, applications and files
+  async function handleDeleteTrainee(application) {
+    const confirmed = window.confirm(
+      `Delete ${application.traineeName}'s account?\n\nThis also deletes all of their applications and uploaded files. It cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setError("");
+    setMessage("");
+
+    try {
+      await deleteTrainee(application.traineeId);
+      setApplications((prev) =>
+        prev.filter((a) => a.traineeId !== application.traineeId),
+      );
+      setMessage(`${application.traineeName}'s account was deleted.`);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <div className="programCard">
       <h2>Trainee Applications</h2>
@@ -70,6 +92,7 @@ function ApplicationManagerContainer() {
                 <th>Program</th>
                 <th>File</th>
                 <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -102,6 +125,15 @@ function ApplicationManagerContainer() {
                         </option>
                       ))}
                     </select>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="programBtn programBtnDanger"
+                      onClick={() => handleDeleteTrainee(a)}
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}

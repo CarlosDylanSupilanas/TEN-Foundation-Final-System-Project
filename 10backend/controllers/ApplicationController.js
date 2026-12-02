@@ -1,7 +1,8 @@
 import path from "path"; //2.3.2 added: for file download
 import { getApplicantList } from "../services/ApplicationService.js";
 import { setStatusById, getFileInfo } from "../models/ApplicationModel.js";
-
+import fs from "fs/promises";
+import { deleteTraineeAccount } from "../models/ApplicationModel.js";
 const STATUSES = ["Pending", "For CI", "Accepted", "Rejected"];
 
 const toId = (value) => {
@@ -62,6 +63,32 @@ export async function downloadApplicationFile(req, res) {
         res.status(404).json({ message: "The file is missing on the server." });
       }
     });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+}
+
+// DELETE /api/applications/trainee/:traineeId
+// Deletes the account, all of their applications and their uploaded files
+export async function deleteTrainee(req, res) {
+  try {
+    const traineeId = toId(req.params.traineeId);
+    if (!traineeId) return res.status(400).json({ message: "Invalid trainee." });
+
+    const files = await deleteTraineeAccount(traineeId);
+    if (files === null) {
+      return res.status(404).json({ message: "Trainee not found." });
+    }
+
+    // The database rows are gone, now remove the files from the uploads folder
+    await Promise.all(
+      files.map((name) =>
+        fs.unlink(path.resolve("uploads", path.basename(name))).catch(() => {}),
+      ),
+    );
+
+    res.json({ message: "Trainee account deleted." });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
