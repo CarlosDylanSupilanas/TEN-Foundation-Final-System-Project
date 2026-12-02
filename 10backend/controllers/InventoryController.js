@@ -1,6 +1,6 @@
 // The db file you pasted is probably in config/. Check the real file name.
 import pool from "../config/db.js";
-
+import { signInventoryToken } from "../utils/inventoryAuth.js";
 const SELECT_BAGS = `SELECT id, product_name AS productName, product_code AS productCode,
   category, color, quantity FROM bags ORDER BY id DESC`;
 
