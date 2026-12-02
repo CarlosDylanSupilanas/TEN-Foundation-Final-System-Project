@@ -1,19 +1,18 @@
-// 2.3.2 added: new import for the service
-import {
-  getApplicantList,
-  setApplicationStatus,
-} from "../services/ApplicationService.js";
-import {
-  getAllApplications,
-  updateApplicationStatus,
-} from "../models/ApplicationModel.js";
+import path from "path"; //2.3.2 added: for file download
+import { getApplicantList } from "../services/ApplicationService.js";
+import { setStatusById, getFileInfo } from "../models/ApplicationModel.js";
 
 const STATUSES = ["Pending", "For CI", "Accepted", "Rejected"];
 
+const toId = (value) => {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
+
 // GET /api/applications
-export async function listApplications(req, res) {
+export async function listApplicants(req, res) {
   try {
-    res.json(await getAllApplications());
+    res.json(await getApplicantList());
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
@@ -23,45 +22,48 @@ export async function listApplications(req, res) {
 // PUT /api/applications/:id/status
 export async function changeStatus(req, res) {
   try {
+    const id = toId(req.params.id);
     const status = String(req.body?.status ?? "");
+
+    if (!id) return res.status(400).json({ message: "Invalid application." });
     if (!STATUSES.includes(status)) {
       return res.status(400).json({ message: "Invalid status." });
     }
 
-    const changed = await updateApplicationStatus(req.params.id, status);
+    const changed = await setStatusById(id, status);
     if (changed === 0) {
       return res.status(404).json({ message: "Application not found." });
     }
-    res.json({ id: Number(req.params.id), status });
+    res.json({ id, status });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 }
 
-
-
-// 2.3.2 added: sends the list of applicants to the admin
-export async function listApplicants(req, res) {
+// GET /api/applications/:id/file
+export async function downloadApplicationFile(req, res) {
   try {
-    res.json(await getApplicantList());
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
-  }
-}
+    const id = toId(req.params.id);
+    if (!id) return res.status(400).json({ message: "Invalid application." });
 
-// 2.3.2 added: changes the status of one application through the service
-export async function updateApplicantStatus(req, res) {
-  try {
-    const result = await setApplicationStatus(req.params.id, req.body?.status);
-
-    if (result.error) {
-      return res.status(result.code).json({ error: result.error });
+    const info = await getFileInfo(id);
+    if (!info || !info.storedName) {
+      return res.status(404).json({ message: "No file was uploaded." });
     }
-    res.json(result.data);
+
+    const fullPath = path.resolve("uploads", path.basename(info.storedName));
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename*=UTF-8''${encodeURIComponent(info.originalName || info.storedName)}`,
+    );
+    res.sendFile(fullPath, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).json({ message: "The file is missing on the server." });
+      }
+    });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ message: "Server error" });
   }
 }
