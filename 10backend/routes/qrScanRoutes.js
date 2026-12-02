@@ -22,6 +22,6 @@ export const requireLogbook = (req, res, next) => {
 };
 
 qrScanRoutes.post('/login', qrScanController.login);
-qrScanRoutes.post('/scan', requireLogbook, qrScanController.scan);
+qrScanRoutes.post('/scan', requireLogbook, qrScanController.validateScan);
 
 export default qrScanRoutes;
