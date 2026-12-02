@@ -1,9 +1,16 @@
 import jwt from "jsonwebtoken";
 import { getSecret } from "../routes/authRoutes.js";
 
-const traineeSecret = () => `${getSecret()}:trainee`;
+const inventorySecret = () => `${getSecret()}:inventory`;
 
-export const requireTrainee = (req, res, next) => {
+export const signInventoryToken = (admin) =>
+  jwt.sign(
+    { inventoryAdminId: admin.id, email: admin.email },
+    inventorySecret(),
+    { expiresIn: "8h" },
+  );
+
+export const requireInventory = (req, res, next) => {
   const [scheme, token] = (req.headers.authorization || "").split(" ");
 
   if (scheme !== "Bearer" || !token) {
@@ -11,7 +18,7 @@ export const requireTrainee = (req, res, next) => {
   }
 
   try {
-    req.trainee = jwt.verify(token, traineeSecret());
+    req.inventoryAdmin = jwt.verify(token, inventorySecret());
     next();
   } catch {
     return res

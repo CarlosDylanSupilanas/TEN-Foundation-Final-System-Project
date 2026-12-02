@@ -8,7 +8,6 @@ import TraineeListContainer from "../Components/TraineeListContainer";
 import { fetchMyApplications, submitApplication } from "../api/traineeApi";
 import { getPrograms } from "../api/trainingProgramApi";
 import { clearUserToken, getUser } from "../utils/auth";
-import TraineeUpload from "../Components/TraineeUpload";
 import "../design.css";
 
 const Training = () => {
@@ -35,12 +34,12 @@ const Training = () => {
   }, []);
 
   // Throws an Error with a readable message if submitting fails
-  const handleApply = async (program) => {
+  const handleApply = async (program, file) => {
     if (applications.some((a) => a.program === program)) {
       throw new Error(`You already applied for the ${program}.`);
     }
 
-    const result = await submitApplication(program);
+    const result = await submitApplication(program, file);
     const created = result.application || result;
     setApplications((prev) => [
       {
@@ -64,10 +63,7 @@ const Training = () => {
       <TraineeHeaderContainer currentUser={currentUser} onLogout={handleLogout} />
 
       <main className="container">
-        {/* The upload now sits inside the application card, under the Submit button */}
-        <TraineeFormContainer mode="apply" programs={programs} onSubmit={handleApply}>
-          <TraineeUpload />
-        </TraineeFormContainer>
+        <TraineeFormContainer mode="apply" programs={programs} onSubmit={handleApply} />
         <TraineeListContainer applications={applications} notice={notice} />
       </main>
     </div>
