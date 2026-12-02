@@ -4,6 +4,18 @@ import { API_URL } from "../utils/auth";
 const TraineeUpload = () => {
   const [file, setFile] = useState(null);
   const [message, setMessage] = useState("");
+  // Changing this key remounts the file input so its displayed filename is cleared too
+  const [inputKey, setInputKey] = useState(0);
+
+  const clearFile = () => {
+    setFile(null);
+    setInputKey((key) => key + 1);
+  };
+
+  const handleDelete = () => {
+    clearFile();
+    setMessage("File removed.");
+  };
 
   const handleUpload = async (event) => {
     event.preventDefault();
@@ -22,7 +34,7 @@ const TraineeUpload = () => {
       });
       const data = await response.json();
       setMessage(data.message);
-      if (response.ok) setFile(null);
+      if (response.ok) clearFile();
     } catch {
       setMessage("Can't reach the server.");
     }
@@ -33,8 +45,20 @@ const TraineeUpload = () => {
       <h1>Upload File</h1>
 
       <form onSubmit={handleUpload}>
-        <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+        <input
+          key={inputKey}
+          type="file"
+          onChange={(e) => {
+            setFile(e.target.files[0] || null);
+            setMessage("");
+          }}
+        />
         <button type="submit" className="primary-btn">Upload</button>
+        {file && (
+          <button type="button" className="danger-btn" onClick={handleDelete}>
+            Delete
+          </button>
+        )}
       </form>
 
       {message && <p className="notice">{message}</p>}

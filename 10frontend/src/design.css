@@ -278,3 +278,14 @@ button:disabled {
   background: #f8f5f1;
   color: #333;
 }
+
+.danger-btn {
+  width: 100%;
+  padding: 12px;
+  background: #b83232;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin-top: 20px;
+  cursor: pointer;
+}
