@@ -1,5 +1,5 @@
-import { API_URL, getUserToken } from "../utils/auth"; // swap getUserToken for your admin token getter if it is different
-
+import { API_URL, getToken } from "../utils/auth"; // swap getToken for your admin token getter if it is different
+// 2.3.2 added: new functions to get applications and update their status
 async function request(path, options = {}) {
   let response;
   try {
@@ -7,7 +7,7 @@ async function request(path, options = {}) {
       ...options,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getUserToken()}`,
+        Authorization: `Bearer ${getToken()}`,
         ...options.headers,
       },
     });
