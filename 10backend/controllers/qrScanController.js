@@ -22,14 +22,12 @@ export const login = async (req, res) => {
 };
 
 // Check the QR and confirm the worker is registered
-export const scan = async (req, res) => {
+// Checks the scanned QR. If it is valid, the worker is passed on (req.worker)
+// to the next handler, which is the Time In / Time Out step (1.2.1).
+export const validateScan = async (req, res, next) => {
     try {
-        const worker = await qrScanService.validateQr(req.body?.qr);
-        res.status(200).json({
-            success: true,
-            message: `QR code verified for ${worker.name} (${worker.workerId}).`,
-            worker,
-        });
+        req.worker = await qrScanService.validateQr(req.body?.qr);
+        next();
     } catch (e) {
         handleError(res, e);
     }
