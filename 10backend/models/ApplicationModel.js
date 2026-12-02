@@ -31,3 +31,32 @@ export async function getFileInfo(id) {
   );
   return rows[0];
 }
+
+// 2.3.2 added: delete a trainee account with all of their applications.
+// Returns the saved file names (to delete from disk), or null if the account does not exist.
+export async function deleteTraineeAccount(traineeId) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const [files] = await conn.query(
+      "SELECT file_name AS storedName FROM application WHERE trainee_id = ?",
+      [traineeId],
+    );
+    await conn.query("DELETE FROM application WHERE trainee_id = ?", [traineeId]);
+    const [result] = await conn.query("DELETE FROM trainee WHERE trainee_id = ?", [traineeId]);
+
+    if (result.affectedRows === 0) {
+      await conn.rollback();
+      return null;
+    }
+
+    await conn.commit();
+    return files.map((f) => f.storedName).filter(Boolean);
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}

@@ -89,3 +89,7 @@ export async function openApplicationFile(id, fileName) {
     throw err;
   }
 }
+
+// 2.3.2 added: delete a trainee account with all of their applications and files
+export const deleteTrainee = (traineeId) =>
+  request(`/api/applications/trainee/${traineeId}`, { method: "DELETE" });
