@@ -41,8 +41,8 @@ const TraineeUpload = () => {
   };
 
   return (
-    <section className="section-card">
-      <h1>Upload File</h1>
+    <div style={{ marginTop: 25, paddingTop: 20, borderTop: "1px solid #eadfd6" }}>
+      <h3>Upload File</h3>
 
       <form onSubmit={handleUpload}>
         <input
@@ -62,7 +62,7 @@ const TraineeUpload = () => {
       </form>
 
       {message && <p className="notice">{message}</p>}
-    </section>
+    </div>
   );
 };
 

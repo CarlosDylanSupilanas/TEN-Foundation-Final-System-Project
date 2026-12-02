@@ -64,9 +64,11 @@ const Training = () => {
       <TraineeHeaderContainer currentUser={currentUser} onLogout={handleLogout} />
 
       <main className="container">
-        <TraineeFormContainer mode="apply" programs={programs} onSubmit={handleApply} />
+        {/* The upload now sits inside the application card, under the Submit button */}
+        <TraineeFormContainer mode="apply" programs={programs} onSubmit={handleApply}>
+          <TraineeUpload />
+        </TraineeFormContainer>
         <TraineeListContainer applications={applications} notice={notice} />
-        <TraineeUpload />
       </main>
     </div>
   );
