@@ -4,13 +4,10 @@ import pool from "../config/db.js";
 // Assumes tables: applications(id, trainee_id, program, status) and trainees(id, name)
 export async function getAllApplications() {
   const [rows] = await pool.query(
-    `SELECT a.id,
-            a.program,
-            a.status,
-            t.name AS traineeName
-     FROM applications a
-     JOIN trainees t ON t.id = a.trainee_id
-     ORDER BY a.id DESC`,
+    `SELECT a.id, a.program, a.status, t.name AS traineeName
+ FROM application a
+ JOIN trainee t ON t.trainee_id = a.trainee_id
+ ORDER BY a.id DESC`,
   );
   return rows;
 }
