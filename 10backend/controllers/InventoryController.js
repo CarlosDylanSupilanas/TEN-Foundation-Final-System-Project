@@ -26,7 +26,12 @@ export async function loginInventoryAdmin(req, res) {
     if (rows.length === 0) {
       return res.status(401).json({ message: "Wrong email or password" });
     }
-    res.json({ id: rows[0].id, email: rows[0].email, role: "inventory" });
+     res.json({
+  id: rows[0].id,
+  email: rows[0].email,
+  role: "inventory",
+  token: signInventoryToken(rows[0]),
+});//   res.json({ message: "Login successful" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
