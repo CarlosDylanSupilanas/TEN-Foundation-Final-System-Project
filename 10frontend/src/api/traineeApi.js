@@ -10,7 +10,8 @@ const request = async (path, options = {}) => {
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        // a FormData body sets its own Content-Type (with the file boundary)
+        ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         Authorization: `Bearer ${getUserToken()}`,
         ...options.headers,
       },
@@ -34,5 +35,10 @@ const request = async (path, options = {}) => {
 
 export const fetchMyApplications = () => request(MY_APPLICATIONS);
 
-export const submitApplication = (program) =>
-  request(SUBMIT_APPLICATION, { method: "POST", body: JSON.stringify({ program }) });
+// program + uploaded file are sent together
+export const submitApplication = (program, file) => {
+  const formData = new FormData();
+  formData.append("program", program);
+  formData.append("file", file);
+  return request(SUBMIT_APPLICATION, { method: "POST", body: formData });
+};

@@ -1,30 +1,58 @@
-// SHARED: imports used by the whole file (3.2.1 needs express, jwt, pool, getSecret)
-import express from 'express';
-import bcrypt from 'bcryptjs'; // NOT 3.2.1: only used by Register and Login
+import express from 'express'; // 3.2.1 added: trainee routes for registration, login and application submission
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import { getSecret } from './authRoutes.js';
 
-// SHARED: creates the router that the routes below attach to (3.2.1 needs this)
 const traineeRoutes = express.Router();
 
-// NOT 3.2.1: login error message, only used by Login
 const INVALID_LOGIN = "Invalid email or password!";
-// NOT 3.2.1: dummy hash for Login (keeps login timing the same for unknown emails)
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
-// SHARED: list of valid programs, filled from the database in 3.2.1's submit route
-const PROGRAMS = ["Cutting Program", "Sewing Program", "Designing Program"];
-// NOT 3.2.1: input checks, only used by Register
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// NOT 3.2.1: input checks, only used by Register
 const CONTACT_PATTERN = /^[0-9+\-\s()]{7,20}$/;
+
+// The file the trainee attaches to an application
+fs.mkdirSync('uploads', { recursive: true });
+const ALLOWED_FILES = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx'];
+
+const upload = multer({
+    storage: multer.diskStorage({
+        destination: 'uploads',
+        filename: (req, file, cb) =>
+            cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${path.extname(file.originalname).toLowerCase()}`)
+    }),
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+    fileFilter: (req, file, cb) =>
+        ALLOWED_FILES.includes(path.extname(file.originalname).toLowerCase())
+            ? cb(null, true)
+            : cb(new Error('BAD_TYPE'))
+});
+
+const receiveFile = (req, res, next) => {
+    upload.single('file')(req, res, (err) => {
+        if (err) {
+            const message = err.message === 'BAD_TYPE'
+                ? "Only PDF, JPG, PNG, DOC or DOCX files are allowed!"
+                : "Upload failed. The file must be 5 MB or smaller!";
+            return res.status(400).json({ error: message });
+        }
+        next();
+    });
+};
+
+// Remove the saved file when the application is rejected
+const discardFile = (req) => {
+    if (req.file) fs.unlink(req.file.path, () => {});
+};
 
 // Trainee tokens use a DIFFERENT secret from admin tokens, so a trainee
 // token can never be used on the admin /worker routes (and the reverse).
-// SHARED: 3.2.1 needs this to check the trainee's login token
 const traineeSecret = () => `${getSecret()}:trainee`;
 
-// NOT 3.2.1: creates the login token, only used by Register and Login
 const signToken = (trainee) =>
     jwt.sign(
         { traineeId: trainee.id, name: trainee.name, email: trainee.email },
@@ -32,7 +60,6 @@ const signToken = (trainee) =>
         { expiresIn: '8h' }
     );
 
-// 3.2.1: checks that the trainee is logged in, and puts their info in req.trainee
 const requireTrainee = (req, res, next) => {
     const [scheme, token] = (req.headers.authorization || '').split(' ');
 
@@ -48,7 +75,7 @@ const requireTrainee = (req, res, next) => {
     }
 };
 
-// NOT 3.2.1: Register (creates a trainee account)
+// Register
 traineeRoutes.post('/register', async (req, res) => {
     try {
         const name = String(req.body?.name ?? '').trim().replace(/\s+/g, ' ');
@@ -104,7 +131,7 @@ traineeRoutes.post('/register', async (req, res) => {
     }
 });
 
-// NOT 3.2.1: Login (signs the trainee in)
+// Login
 traineeRoutes.post('/login', async (req, res) => {
     try {
         const email = String(req.body?.email ?? '').trim().toLowerCase();
@@ -139,7 +166,7 @@ traineeRoutes.post('/login', async (req, res) => {
     }
 });
 
-// 3.2.1: My applications (the logged-in trainee's own applications only)
+// My applications
 traineeRoutes.get('/applications', requireTrainee, async (req, res) => {
     try {
         const [rows] = await pool.query(
@@ -157,27 +184,34 @@ traineeRoutes.get('/applications', requireTrainee, async (req, res) => {
     }
 });
 
-// 3.2.1: Submit an application (saved under the trainee's account and the selected program)
-traineeRoutes.post('/applications', requireTrainee, async (req, res) => {
+// Submit an application: the chosen program AND the uploaded file together
+traineeRoutes.post('/applications', requireTrainee, receiveFile, async (req, res) => {
     try {
         const program = String(req.body?.program ?? '');
-            // NOT 3.2.1 (ADDED 2.3.1): accept the programs the admin created in Trainee Management
-        const [programRows] = await pool.query("SELECT program_name AS programName FROM training_programs");//added for 2.3.1 
-        PROGRAMS.length = 0; // NOT 3.2.1 (2.3.1)
-        PROGRAMS.push(...programRows.map((p) => p.programName)); // NOT 3.2.1 (2.3.1)
 
-        if (!PROGRAMS.includes(program)) {
+        if (!req.file) {
+            return res.status(400).json({ error: "Please upload your file!" });
+        }
+
+        // The program must be one the inventory admin added
+        const [programRows] = await pool.query(
+            'SELECT 1 FROM training_programs WHERE program_name = ? LIMIT 1',
+            [program]
+        );
+        if (programRows.length === 0) {
+            discardFile(req);
             return res.status(400).json({ error: "Please select a valid training program!" });
         }
 
         let insertId;
         try {
             const [result] = await pool.query(
-                'INSERT INTO application(trainee_id, program) VALUES (?, ?)',
-                [req.trainee.traineeId, program]
+                'INSERT INTO application(trainee_id, program, file_name, file_original_name) VALUES (?, ?, ?, ?)',
+                [req.trainee.traineeId, program, req.file.filename, req.file.originalname.slice(0, 255)]
             );
             insertId = result.insertId;
         } catch (e) {
+            discardFile(req);
             if (e.code === 'ER_DUP_ENTRY') {
                 return res.status(409).json({ error: `You already applied for the ${program}.` });
             }
@@ -194,10 +228,10 @@ traineeRoutes.post('/applications', requireTrainee, async (req, res) => {
             }
         });
     } catch (e) {
+        discardFile(req);
         console.log(e);
         res.status(500).json({ error: "Something went wrong. Please try again." });
     }
 });
 
-// SHARED: lets app.js import this router
 export default traineeRoutes;

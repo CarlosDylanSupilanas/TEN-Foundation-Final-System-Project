@@ -1,7 +1,6 @@
 /* KE */
 
 import { useState } from "react";
-import { API_URL } from "../utils/auth";
 
 const EMPTY = { name: "", email: "", password: "", contact: "", address: "", program: "" };
 
@@ -32,42 +31,20 @@ const COPY = {
   },
 };
 
-// Sends the chosen file to the backend. Throws an Error if it fails.
-const uploadFile = async (selectedFile) => {
-  const formData = new FormData();
-  formData.append("file", selectedFile);
-
-  const response = await fetch(`${API_URL}/api/upload`, {
-    method: "POST",
-    body: formData,
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || "Upload failed.");
-};
-
 // mode: "register" | "login" | "apply"
 // programs: list from the admin ({ id, programName, description, schedule }), used in "apply" mode
 const TraineeFormContainer = ({ mode, programs = [], onSubmit, onNavigate }) => {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  // File picked in "apply" mode. It is sent when the trainee clicks Submit Application.
-  const [file, setFile] = useState(null);
-  // Changing this key remounts the file input so its displayed filename is cleared too
-  const [inputKey, setInputKey] = useState(0);
+  const [file, setFile] = useState(null); // file attached to the application
+  const [fileKey, setFileKey] = useState(0); // changing it clears the file input
 
   const copy = COPY[mode];
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const clearFile = () => {
-    setFile(null);
-    setInputKey((key) => key + 1);
   };
 
   const handleSubmit = async (event) => {
@@ -94,33 +71,23 @@ const TraineeFormContainer = ({ mode, programs = [], onSubmit, onNavigate }) => 
       setError("Please select a training program.");
       return;
     }
-
-    // The file is required
     if (mode === "apply" && !file) {
-      setError("Please choose a file.");
+      setError("Please upload your file.");
       return;
     }
 
     setError("");
-    setSuccess("");
     setSubmitting(true);
 
     try {
-      // 1) Save the application
-      await onSubmit(mode === "apply" ? cleaned.program : cleaned);
-
-      // 2) Apply mode only: send the chosen file together with the application
-      if (mode === "apply" && file) {
-        try {
-          await uploadFile(file);
-          setSuccess("Application submitted and file uploaded.");
-        } catch (uploadError) {
-          setError("Application submitted, but the file was not uploaded: " + uploadError.message);
-        }
-        clearFile();
+      if (mode === "apply") {
+        await onSubmit(cleaned.program, file);
+      } else {
+        await onSubmit(cleaned);
       }
-
       setForm(EMPTY);
+      setFile(null);
+      setFileKey((k) => k + 1);
       setSubmitting(false);
     } catch (e) {
       setError(e.message);
@@ -191,27 +158,21 @@ const TraineeFormContainer = ({ mode, programs = [], onSubmit, onNavigate }) => 
               </label>
             ))}
 
-            {/* File chooser: before the Submit button. It is sent when Submit Application is clicked. */}
-            <label htmlFor="traineeFile">Upload File</label>
+            <label htmlFor="applicationFile">Upload your file</label>
             <input
-              key={inputKey}
-              id="traineeFile"
+              key={fileKey}
+              id="applicationFile"
               type="file"
+              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
               onChange={(e) => setFile(e.target.files[0] || null)}
             />
-            {file && (
-              <button type="button" className="danger-btn" onClick={clearFile}>
-                Delete
-              </button>
-            )}
+            <small>PDF, JPG, PNG, DOC or DOCX. Up to 5 MB.</small>
           </>
         )}
 
         <button type="submit" className="primary-btn" disabled={submitting}>
           {submitting ? copy.busy : copy.submit}
         </button>
-
-        {success && <p className="message" role="status"> {success} </p>}
 
         {error && (
           <p className="message form-error" role="alert"> {error} </p>
