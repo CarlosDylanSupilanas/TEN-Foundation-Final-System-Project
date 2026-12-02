@@ -56,6 +56,10 @@ function ApplicationManagerContainer() {
             <thead>
               <tr>
                 <th>Trainee</th>
+                {/* 2.3.2 added: applicant details */}
+                <th>Email</th>
+                <th>Contact</th>
+                <th>Address</th>
                 <th>Program</th>
                 <th>Status</th>
               </tr>
@@ -64,6 +68,10 @@ function ApplicationManagerContainer() {
               {applications.map((a) => (
                 <tr key={a.id}>
                   <td>{a.traineeName}</td>
+                  {/* 2.3.2 added: applicant details */}
+                  <td>{a.email}</td>
+                  <td>{a.contact}</td>
+                  <td>{a.address}</td>
                   <td>{a.program}</td>
                   <td>
                     <select

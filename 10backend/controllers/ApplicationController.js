@@ -1,3 +1,8 @@
+// 2.3.2 added: new import for the service
+import {
+  getApplicantList,
+  setApplicationStatus,
+} from "../services/ApplicationService.js";
 import {
   getAllApplications,
   updateApplicationStatus,
@@ -31,5 +36,32 @@ export async function changeStatus(req, res) {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
+  }
+}
+
+
+
+// 2.3.2 added: sends the list of applicants to the admin
+export async function listApplicants(req, res) {
+  try {
+    res.json(await getApplicantList());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+}
+
+// 2.3.2 added: changes the status of one application through the service
+export async function updateApplicantStatus(req, res) {
+  try {
+    const result = await setApplicationStatus(req.params.id, req.body?.status);
+
+    if (result.error) {
+      return res.status(result.code).json({ error: result.error });
+    }
+    res.json(result.data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
   }
 }
