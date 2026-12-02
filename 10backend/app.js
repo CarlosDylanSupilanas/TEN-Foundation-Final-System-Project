@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import workerRoutes from "./routes/workerRoutes.js"; // 1.1.1
 import authRoutes, { getSecret } from "./routes/authRoutes.js";
-import logbookRoutes from "./routes/logbookRoutes.js";
+import qrScanRoutes from "./routes/qrScanRoutes.js"; // 1.1.2
 import traineeRoutes from "./routes/traineeRoutes.js"; // ADDED
 import InventoryRoutes from "./routes/InventoryRoutes.js"; //Added 2.1.1
 import ShipmentRoutes from "./routes/ShipmentRoutes.js"; // Added for 2.1.2 Shipment
@@ -27,7 +27,7 @@ app.use(cors(corsOptions));
 
 app.use("/auth", authRoutes);
 app.use("/worker", workerRoutes); // 1.1.1
-app.use("/logbook", logbookRoutes);
+app.use("/logbook", qrScanRoutes); // 1.1.2
 app.use("/trainee", traineeRoutes); // ADDED
 app.use("/api", InventoryRoutes); // added 2.1.1
 app.use("/api", ShipmentRoutes); // Added for 2.1.2 Shipment

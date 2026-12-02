@@ -108,6 +108,12 @@ const LogbookPage = () => {
     try {
 
       const data = await scanQr(text);
+      // 1.1.2 only: the QR was verified, but no attendance is recorded yet
+      if (!data.attendance) {
+        setResult({ type: "success", text: data.message });
+        return;
+      }
+
       const record = data.attendance;
 
       setResult({
