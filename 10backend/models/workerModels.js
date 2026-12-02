@@ -1,3 +1,4 @@
+// 1.1.1 QR Code Generation and Worker Registration
 import pool from '../config/db.js';
 
 const TABLE = 'worker';   // my table name in database - xampp

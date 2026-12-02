@@ -1,3 +1,4 @@
+// 1.1.1 QR Code Generation and Worker Registration
 import crypto from 'crypto';
 import QRCode from 'qrcode';
 import * as workerModel from '../models/workerModels.js';
@@ -13,14 +14,14 @@ const validateName = (name) => {
         throw new ValidationError(400, "Worker name is required!");
     }
     if (name.length < 2 || name.length > 50) {
-        throw new ValidationError(400, "Worker name must be 2 to 100 characters long!");
+        throw new ValidationError(400, "Worker name must be 2 to 50 characters long!");
     }
     if (!NAME_PATTERN.test(name)) {
         throw new ValidationError(400, "Worker name can only contain letters, spaces and periods!");
     }
 };
 
-// Random hex characters - ID
+// Generate a unique worker ID: WRK- + 6 random hex characters
 const generateWorkerId = async () => {
     for (let attempt = 0; attempt < 5; attempt++) {
         const id = `WRK-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -48,6 +49,7 @@ export const fetchAllWorkers = async () => {
     return Promise.all(workers.map(withQrCode));
 };
 
+// Register a worker: validate name, block duplicates, create ID, save, build QR
 export const registerWorker = async (input) => {
     const name = cleanName(input.name);
     validateName(name);
