@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getApplications, setApplicationStatus } from "../api/applicationApi";
+import { useEffect, useState } from "react"; //2.3.2 added: for file download
+import { getApplications, setApplicationStatus, openApplicationFile } from "../api/applicationApi";
 import "../TrainingProgramStyle.css";
 
 const STATUSES = ["Pending", "For CI", "Accepted", "Rejected"];
@@ -41,6 +41,17 @@ function ApplicationManagerContainer() {
     }
   }
 
+  async function handleViewFile(application) {
+    setError("");
+    setMessage("");
+
+    try {
+      await openApplicationFile(application.id, application.fileName);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <div className="programCard">
       <h2>Trainee Applications</h2>
@@ -56,11 +67,8 @@ function ApplicationManagerContainer() {
             <thead>
               <tr>
                 <th>Trainee</th>
-                {/* 2.3.2 added: applicant details */}
-                <th>Email</th>
-                <th>Contact</th>
-                <th>Address</th>
                 <th>Program</th>
+                <th>File</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -68,11 +76,21 @@ function ApplicationManagerContainer() {
               {applications.map((a) => (
                 <tr key={a.id}>
                   <td>{a.traineeName}</td>
-                  {/* 2.3.2 added: applicant details */}
-                  <td>{a.email}</td>
-                  <td>{a.contact}</td>
-                  <td>{a.address}</td>
                   <td>{a.program}</td>
+                  <td>
+                    {a.fileName ? (
+                      <button
+                        type="button"
+                        className="programBtn"
+                        onClick={() => handleViewFile(a)}
+                      >
+                        View file
+                      </button>
+                    ) : (
+                      "No file"
+                    )}
+                    {a.fileName && <small> {a.fileName}</small>}
+                  </td>
                   <td>
                     <select
                       value={a.status}

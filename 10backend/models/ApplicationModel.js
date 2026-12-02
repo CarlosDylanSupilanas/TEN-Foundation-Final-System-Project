@@ -1,38 +1,13 @@
-import pool from "../config/db.js";
+import pool from "../config/db.js"; //2.3.2 added: for file download
 
-// Admin: all trainee applications, newest first.
-// Assumes tables: applications(id, trainee_id, program, status) and trainees(id, name)
-export async function getAllApplications() {
-  const [rows] = await pool.query(
-    `SELECT a.id, a.program, a.status, t.name AS traineeName
- FROM application a
- JOIN trainee t ON t.trainee_id = a.trainee_id
- ORDER BY a.id DESC`,
-  );
-  return rows;
-}
-
-// Admin: change one application's status, returns rows changed (0 = not found)
-export async function updateApplicationStatus(id, status) {
-  const [result] = await pool.query(
-    "UPDATE applications SET status = ? WHERE id = ?",
-    [status, id],
-  );
-  return result.affectedRows;
-}
-
-
-// 2.3.2 added: gets all applications with the applicant's name, email, contact and address
 export async function getApplicantsWithDetails() {
   const [rows] = await pool.query(
     `SELECT a.id,
             a.trainee_id AS traineeId,
             a.program,
             a.status,
-            t.name AS traineeName,
-            t.email,
-            t.contact,
-            t.address
+            a.file_original_name AS fileName,
+            t.name AS traineeName
      FROM application a
      JOIN trainee t ON t.trainee_id = a.trainee_id
      ORDER BY a.id DESC`,
@@ -40,11 +15,19 @@ export async function getApplicantsWithDetails() {
   return rows;
 }
 
-// 2.3.2 added: changes the status of one application (0 = not found)
 export async function setStatusById(id, status) {
   const [result] = await pool.query(
     "UPDATE application SET status = ? WHERE id = ?",
     [status, id],
   );
   return result.affectedRows;
+}
+
+export async function getFileInfo(id) {
+  const [rows] = await pool.query(
+    `SELECT file_name AS storedName, file_original_name AS originalName
+     FROM application WHERE id = ?`,
+    [id],
+  );
+  return rows[0];
 }
